@@ -4,6 +4,13 @@ HELP.md
 google-services.json
 build/
 app/release/
+.idea/
+.kotlin/
+local.properties
+allure-results/
+allure-report/
+*.iml
+.gradle/
 
 ### STS ###
 .apt_generated
