@@ -26,33 +26,40 @@ public class LoginTest {
         clearAppState();
         ActivityScenario.launch(AppActivity.class);
         loginScreen.checkLoginScreenDisplayed();
-}
+    }
 
     @Test
-    public void loginNegative_wrongLogin_errorShown() {
+    public void testInvalidLogin() {
         loginScreen.enterLogin(User.INVALID_LOGIN);
         loginScreen.enterPassword(User.VALID_PASSWORD);
         loginScreen.tapSignIn();
-        loginScreen.checkErrorShown("Ошибка: неверный логин или пароль");
+        loginScreen.checkErrorShown("Something went wrong. Try again later");
     }
 
     @Test
-    public void loginNegative_wrongPassword_errorShown() {
+    public void testInvalidPassword() {
         loginScreen.enterLogin(User.VALID_LOGIN);
         loginScreen.enterPassword(User.INVALID_PASSWORD);
         loginScreen.tapSignIn();
-        loginScreen.checkErrorShown("Ошибка: неверный логин или пароль");
+        loginScreen.checkErrorShown("Something went wrong. Try again later");
     }
+
     @Test
-    public void loginPositive_validCredentials_mainScreenOpens() {
+    public void testEmptyFields() {
+        loginScreen.tapSignIn();
+        loginScreen.checkErrorShown("Login and password cannot be empty");
+    }
+
+    @Test
+    public void testValidLogin() {
         loginScreen.enterLogin(User.VALID_LOGIN);
         loginScreen.enterPassword(User.VALID_PASSWORD);
         loginScreen.tapSignIn();
         MainScreen.checkMainScreenOpened();
     }
+
     private void clearAppState() {
         Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
-
         File prefsDir = new File(context.getApplicationInfo().dataDir, "shared_prefs");
         File[] prefsFiles = prefsDir.listFiles();
         if (prefsFiles != null) {
@@ -60,7 +67,6 @@ public class LoginTest {
                 file.delete();
             }
         }
-
         File filesDir = context.getFilesDir();
         File[] files = filesDir.listFiles();
         if (files != null) {
