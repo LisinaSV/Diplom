@@ -109,5 +109,7 @@ dependencies {
     androidTestImplementation "io.qameta.allure:allure-kotlin-android:$allure_version"
     androidTestImplementation "io.qameta.allure:allure-kotlin-commons:$allure_version"
     androidTestImplementation "io.qameta.allure:allure-kotlin-model:$allure_version"
+    androidTestImplementation "androidx.test.uiautomator:uiautomator:2.3.0"
+
 
 }
