@@ -1,4 +1,5 @@
 package ru.edu.qamid.pages;
+
 import static androidx.test.espresso.Espresso.onView;
 import static androidx.test.espresso.action.ViewActions.click;
 import static androidx.test.espresso.action.ViewActions.closeSoftKeyboard;
@@ -7,13 +8,19 @@ import static androidx.test.espresso.assertion.ViewAssertions.matches;
 import static androidx.test.espresso.matcher.ViewMatchers.isDisplayed;
 import static androidx.test.espresso.matcher.ViewMatchers.isRoot;
 import static androidx.test.espresso.matcher.ViewMatchers.withId;
+
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.accessibility.AccessibilityEvent;
+
 import androidx.test.espresso.UiController;
 import androidx.test.espresso.ViewAction;
 import androidx.test.espresso.ViewInteraction;
+import androidx.test.platform.app.InstrumentationRegistry;
 
 import org.hamcrest.Matcher;
+
+import java.util.concurrent.atomic.AtomicReference;
 
 import io.qameta.allure.kotlin.Allure;
 
@@ -24,6 +31,9 @@ public class LoginScreen {
     private final ViewInteraction loginField = onView(withId(R.id.login_edit_text));
     private final ViewInteraction passwordField = onView(withId(R.id.password_edit_text));
     private final ViewInteraction signInButton = onView(withId(R.id.enter_button));
+
+
+    private static final AtomicReference<String> toastCapture = new AtomicReference<>(null);
 
     public void enterLogin(String login) {
         Allure.step("Ввод логина: " + login);
@@ -38,6 +48,7 @@ public class LoginScreen {
 
     public void tapSignIn() {
         Allure.step("Клик по кнопке Sign in");
+        startToastCapture();
         signInButton.perform(click());
     }
 
@@ -48,12 +59,43 @@ public class LoginScreen {
     }
 
     public void checkErrorShown(String expectedMessage) {
+        Allure.step("Проверка: показано сообщение \"" + expectedMessage + "\"");
+        waitForToast(expectedMessage, 5000);
+
         Allure.step("Проверка: вход не выполнен, экран логина остался отображаться");
         onView(isRoot()).perform(waitForView(withId(R.id.enter_button), 5000));
         onView(withId(R.id.enter_button)).check(matches(isDisplayed()));
         onView(withId(R.id.login_edit_text)).check(matches(isDisplayed()));
     }
 
+    private void startToastCapture() {
+        toastCapture.set(null);
+        InstrumentationRegistry.getInstrumentation().getUiAutomation()
+                .setOnAccessibilityEventListener(event -> {
+                    if (event.getEventType() == AccessibilityEvent.TYPE_NOTIFICATION_STATE_CHANGED
+                            && event.getText() != null && !event.getText().isEmpty()) {
+                        toastCapture.set(event.getText().get(0).toString());
+                    }
+                });
+    }
+
+    private void waitForToast(String expectedMessage, long timeoutMillis) {
+        long end = System.currentTimeMillis() + timeoutMillis;
+        while (System.currentTimeMillis() < end) {
+            String captured = toastCapture.get();
+            if (captured != null && captured.contains(expectedMessage)) {
+                return;
+            }
+            try {
+                Thread.sleep(100);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                throw new AssertionError("Проверка прервана", e);
+            }
+        }
+        throw new AssertionError("Не найдено сообщение \"" + expectedMessage + "\" за "
+                + timeoutMillis + " мс (захвачено: " + toastCapture.get() + ")");
+    }
 
     private static ViewAction waitForView(final Matcher<View> matcher, final long millis) {
         return new ViewAction() {
