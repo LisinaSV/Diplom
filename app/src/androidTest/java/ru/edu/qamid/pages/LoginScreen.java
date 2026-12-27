@@ -8,22 +8,16 @@ import static androidx.test.espresso.assertion.ViewAssertions.matches;
 import static androidx.test.espresso.matcher.ViewMatchers.isDisplayed;
 import static androidx.test.espresso.matcher.ViewMatchers.isRoot;
 import static androidx.test.espresso.matcher.ViewMatchers.withId;
-
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.accessibility.AccessibilityEvent;
-
 import androidx.test.espresso.UiController;
 import androidx.test.espresso.ViewAction;
 import androidx.test.espresso.ViewInteraction;
 import androidx.test.platform.app.InstrumentationRegistry;
-
 import org.hamcrest.Matcher;
-
 import java.util.concurrent.atomic.AtomicReference;
-
 import io.qameta.allure.kotlin.Allure;
-
 import ru.edu.qamid.R;
 
 public class LoginScreen {
@@ -31,8 +25,6 @@ public class LoginScreen {
     private final ViewInteraction loginField = onView(withId(R.id.login_edit_text));
     private final ViewInteraction passwordField = onView(withId(R.id.password_edit_text));
     private final ViewInteraction signInButton = onView(withId(R.id.enter_button));
-
-
     private static final AtomicReference<String> toastCapture = new AtomicReference<>(null);
 
     public void enterLogin(String login) {
@@ -56,6 +48,15 @@ public class LoginScreen {
         Allure.step("Проверка: экран логина отображается");
         onView(isRoot()).perform(waitForView(withId(R.id.login_edit_text), 15000));
         loginField.check(matches(isDisplayed()));
+    }
+
+    public boolean isLoginScreenDisplayed(long millis) {
+        try {
+            onView(isRoot()).perform(waitForView(withId(R.id.login_edit_text), millis));
+            return true;
+        } catch (Throwable t) {
+            return false;
+        }
     }
 
     public void checkErrorShown(String expectedMessage) {
